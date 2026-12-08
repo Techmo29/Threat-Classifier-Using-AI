@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Threat-Classifier-Using-AI | Automated Security Log Triage</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            cyber: {
+              bg: '#090d16',
+              card: '#111827',
+              border: '#1f2937',
+              accent: '#10b981',
+              glow: '#059669'
+            }
+          }
+        }
+      }
+    }
+  </script>
+</head>
+<body class="bg-cyber-bg text-slate-200 font-sans antialiased selection:bg-emerald-500/30 selection:text-emerald-300">
+
+  <!-- Navigation -->
+  <header class="sticky top-0 z-50 backdrop-blur-md bg-cyber-bg/80 border-b border-cyber-border">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="#" class="flex items-center gap-2.5 font-mono font-semibold text-white tracking-tight">
+        <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-pulse"></span>
+        Threat-Classifier-AI
+      </a>
+      <nav class="hidden md:flex items-center gap-8 text-sm text-slate-400">
+        <a href="#pipeline" class="hover:text-white transition">Pipeline</a>
+        <a href="#demo" class="hover:text-white transition">Live Triage Demo</a>
+        <a href="#roadmap" class="hover:text-white transition">Roadmap</a>
+      </nav>
+      <a href="https://github.com/Techmo29/Threat-Classifier-Using-AI" target="_blank" rel="noopener noreferrer"
+         class="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-sm font-medium text-white transition">
+        <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/></svg>
+        GitHub
+      </a>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative overflow-hidden pt-20 pb-24 px-6 border-b border-cyber-border">
+    <div class="max-w-5xl mx-auto text-center">
+      <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-xs mb-6">
+        <span>NLP + ML Security Telemetry Pipeline</span>
+      </div>
+      <h1 class="text-4xl md:text-6xl font-bold text-white tracking-tight leading-tight mb-6">
+        Automated Cybersecurity <br class="hidden sm:block" />
+        <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-cyan-400">Threat Categorization & Triage</span>
+      </h1>
+      <p class="text-lg text-slate-400 max-w-2xl mx-auto mb-10 leading-relaxed">
+        An end-to-end machine learning and natural language processing pipeline engineered to parse unstructured security logs, extract TF-IDF and transformer features, and accelerate SOC incident response.
+      </p>
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-4">
+        <a href="#demo" class="w-full sm:w-auto px-6 py-3 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold transition shadow-lg shadow-emerald-500/20">
+          Try Interactive Triage
+        </a>
+        <div class="w-full sm:w-auto flex items-center justify-between gap-3 px-4 py-3 rounded-lg bg-cyber-card border border-cyber-border font-mono text-xs text-slate-300">
+          <span class="truncate">git clone https://github.com/Techmo29/Threat-Classifier-Using-AI.git</span>
+          <button onclick="copyClone()" id="copyBtn" class="text-emerald-400 hover:text-emerald-300 font-semibold shrink-0">Copy</button>
+        </div>
+      </div>
+
+      <!-- Tech Stack Badges -->
+      <div class="mt-14 pt-8 border-t border-cyber-border/60 flex flex-wrap justify-center gap-3 font-mono text-xs text-slate-400">
+        <span class="px-3 py-1.5 rounded-md bg-cyber-card border border-cyber-border">Python 3.9+</span>
+        <span class="px-3 py-1.5 rounded-md bg-cyber-card border border-cyber-border">Scikit-Learn</span>
+        <span class="px-3 py-1.5 rounded-md bg-cyber-card border border-cyber-border">NLTK & TF-IDF</span>
+        <span class="px-3 py-1.5 rounded-md bg-cyber-card border border-cyber-border">PyTorch & Transformers</span>
+        <span class="px-3 py-1.5 rounded-md bg-cyber-card border border-cyber-border">FastAPI</span>
+        <span class="px-3 py-1.5 rounded-md bg-cyber-card border border-cyber-border">Docker</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pipeline Architecture -->
+  <section id="pipeline" class="py-20 px-6 max-w-6xl mx-auto">
+    <div class="mb-12">
+      <h2 class="text-2xl md:text-3xl font-bold text-white mb-3">System Architecture</h2>
+      <p class="text-slate-400">Modular stages designed to transform raw telemetry into prioritized threat intelligence.</p>
+    </div>
+
+    <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+      <div class="p-6 rounded-xl bg-cyber-card border border-cyber-border hover:border-emerald-500/40 transition">
+        <div class="text-emerald-400 font-mono text-xs mb-2">01 // text_processing.py</div>
+        <h3 class="text-lg font-semibold text-white mb-2">Telemetry Normalization</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Cleans noisy Syslog, Windows Events, and ARFF datasets via tokenization, stop-word filtering, lemmatization, and TF-IDF vectorization.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-xl bg-cyber-card border border-cyber-border hover:border-emerald-500/40 transition">
+        <div class="text-emerald-400 font-mono text-xs mb-2">02 // baseline_models.py</div>
+        <h3 class="text-lg font-semibold text-white mb-2">Statistical Baselines</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Benchmarks Logistic Regression, Linear SVMs, and Random Forest classifiers with stratified K-fold cross-validation and macro-F1 scoring.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-xl bg-cyber-card border border-cyber-border hover:border-emerald-500/40 transition">
+        <div class="text-emerald-400 font-mono text-xs mb-2">03 // Transformers</div>
+        <h3 class="text-lg font-semibold text-white mb-2">SecBERT Fine-Tuning</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Adapts domain-specific transformer encoders with threshold tuning to minimize false negatives on high-severity attack classes.
+        </p>
+      </div>
+
+      <div class="p-6 rounded-xl bg-cyber-card border border-cyber-border hover:border-emerald-500/40 transition">
+        <div class="text-emerald-400 font-mono text-xs mb-2">04 // app.py</div>
+        <h3 class="text-lg font-semibold text-white mb-2">Inference Microservice</h3>
+        <p class="text-sm text-slate-400 leading-relaxed">
+          Containerized FastAPI service exposing validated <code class="text-slate-300">/predict</code> and <code class="text-slate-300">/batch-predict</code> endpoints with JSON logging.
+        </p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Interactive Triage Simulator -->
+  <section id="demo" class="py-20 px-6 bg-slate-950/60 border-y border-cyber-border">
+    <div class="max-w-4xl mx-auto">
+      <div class="mb-8">
+        <h2 class="text-2xl md:text-3xl font-bold text-white mb-2">Interactive Log Triage Preview</h2>
+        <p class="text-slate-400 text-sm">Select a sample security event or enter raw log text to preview classification output.</p>
+      </div>
+
+      <div class="rounded-xl bg-cyber-card border border-cyber-border p-6 shadow-xl">
+        <div class="flex flex-wrap gap-2 mb-4">
+          <button onclick="setSample('privesc')" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 transition">Sample: Privilege Escalation</button>
+          <button onclick="setSample('exfil')" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 transition">Sample: Data Exfiltration</button>
+          <button onclick="setSample('ddos')" class="px-3 py-1.5 rounded-md bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-300 transition">Sample: DoS Flood</button>
+        </div>
+
+        <textarea id="logInput" rows="3" class="w-full rounded-lg bg-cyber-bg border border-cyber-border p-3.5 font-mono text-sm text-emerald-300 focus:outline-none focus:border-emerald-500"
+          placeholder="Paste raw syslog, HTTP request, or event telemetry here...">Dec 08 13:14:22 prod-web-01 sudo: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 tty=pts/0 ruser=www-data user=root</textarea>
+
+        <div class="mt-4 flex justify-end">
+          <button onclick="classifyLog()" class="px-5 py-2.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
+            Run Classifier
+          </button>
+        </div>
+
+        <!-- Simulated JSON Output -->
+        <div id="resultBox" class="mt-6 p-4 rounded-lg bg-cyber-bg border border-cyber-border font-mono text-xs overflow-x-auto">
+          <div class="text-slate-500 mb-2">// POST /predict response</div>
+          <pre id="jsonOutput" class="text-slate-300 leading-relaxed">{
+  "predicted_category": "Privilege Escalation",
+  "mitre_tactic": "TA0004",
+  "confidence": 0.942,
+  "severity": "HIGH",
+  "extracted_tokens": ["sudo", "pam_unix", "www-data", "user=root"]
+}</pre>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Development Roadmap -->
+  <section id="roadmap" class="py-20 px-6 max-w-5xl mx-auto">
+    <div class="mb-12">
+      <h2 class="text-2xl md:text-3xl font-bold text-white mb-3">Technical Roadmap</h2>
+      <p class="text-slate-400">Current implementation progress across the 4-week engineering milestone plan.</p>
+    </div>
+
+    <div class="space-y-4">
+      <div class="p-5 rounded-xl bg-cyber-card border border-emerald-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono text-emerald-400 uppercase tracking-wider">Week 1 • Completed</span>
+          <h3 class="text-white font-semibold mt-1">Data Ingestion, EDA & TF-IDF Preprocessing</h3>
+          <p class="text-sm text-slate-400 mt-1">Environment setup, corpus parsing, class skewness analysis, and NLTK/TF-IDF pipeline.</p>
+        </div>
+        <span class="shrink-0 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-400 font-mono text-xs border border-emerald-500/20">100% Done</span>
+      </div>
+
+      <div class="p-5 rounded-xl bg-cyber-card border border-cyan-500/30 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <span class="text-xs font-mono text-cyan-400 uppercase tracking-wider">Week 2 • In Progress</span>
+          <h3 class="text-white font-semibold mt-1">Baseline Modeling & Transformer Fine-Tuning</h3>
+          <p class="text-sm text-slate-400 mt-1">ThreatBaselineTrainer implemented; benchmarking DistilBERT/SecBERT and confidence thresholds.</p>
+        </div>
+        <span class="shrink-0 px-3 py-1 rounded-full bg-cyan-500/10 text-cyan-400 font-mono text-xs border border-cyan-500/20">Active</span>
+      </div>
+
+      <div class="p-5 rounded-xl bg-cyber-card border border-cyber-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 opacity-80">
+        <div>
+          <span class="text-xs font-mono text-slate-400 uppercase tracking-wider">Week 3 • Planned</span>
+          <h3 class="text-white font-semibold mt-1">Model Serialization & FastAPI Integration</h3>
+          <p class="text-sm text-slate-400 mt-1">Artifact persistence with joblib/PyTorch and async <code class="text-slate-300">/predict</code> REST endpoints.</p>
+        </div>
+        <span class="shrink-0 px-3 py-1 rounded-full bg-slate-800 text-slate-400 font-mono text-xs">Queued</span>
+      </div>
+
+      <div class="p-5 rounded-xl bg-cyber-card border border-cyber-border flex flex-col sm:flex-row sm:items-center justify-between gap-4 opacity-80">
+        <div>
+          <span class="text-xs font-mono text-slate-400 uppercase tracking-wider">Week 4 • Planned</span>
+          <h3 class="text-white font-semibold mt-1">Docker Containerization, Pytest & CI/CD</h3>
+          <p class="text-sm text-slate-400 mt-1">Multi-stage Dockerfile, automated validation suites, and structured JSON telemetry logging.</p>
+        </div>
+        <span class="shrink-0 px-3 py-1 rounded-full bg-slate-800 text-slate-400 font-mono text-xs">Queued</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="border-t border-cyber-border py-10 px-6 text-center text-sm text-slate-500">
+    <p>
+      Built by <a href="https://github.com/Techmo29" class="text-slate-300 hover:text-emerald-400 transition">Mufarowashe Muringani (@Techmo29)</a> •
+      <a href="https://github.com/Techmo29/Threat-Classifier-Using-AI" class="text-slate-300 hover:text-emerald-400 transition">View Source on GitHub</a>
+    </p>
+  </footer>
+
+  <script>
+    const samples = {
+      privesc: "Dec 08 13:14:22 prod-web-01 sudo: pam_unix(sudo:auth): authentication failure; logname=www-data uid=33 tty=pts/0 ruser=www-data user=root",
+      exfil: "Outbound DNS tunneling spike detected: 14,820 TXT queries to *.c2-relay-node.net from host 10.24.18.92 (48.6 MB payload)",
+      ddos: "SYN_FLOOD alert on eth0: 185,400 packets/sec from distributed external sources targeting TCP/443; connection backlog saturated"
+    };
+
+    function setSample(type) {
+      document.getElementById('logInput').value = samples[type];
+      classifyLog();
+    }
+
+    function classifyLog() {
+      const text = document.getElementById('logInput').value.toLowerCase();
+      let result = {
+        predicted_category: "Suspicious Telemetry",
+        mitre_tactic: "TA0007",
+        confidence: 0.815,
+        severity: "MEDIUM",
+        extracted_tokens: text.split(/\W+/).filter(w => w.length > 3).slice(0, 5)
+      };
+
+      if (text.includes('sudo') || text.includes('root') || text.includes('privilege')) {
+        result = {
+          predicted_category: "Privilege Escalation",
+          mitre_tactic: "TA0004",
+          confidence: 0.942,
+          severity: "HIGH",
+          extracted_tokens: ["sudo", "pam_unix", "www-data", "user=root"]
+        };
+      } else if (text.includes('dns') || text.includes('exfil') || text.includes('outbound') || text.includes('tunnel')) {
+        result = {
+          predicted_category: "Exfiltration",
+          mitre_tactic: "TA0010",
+          confidence: 0.968,
+          severity: "CRITICAL",
+          extracted_tokens: ["dns", "tunneling", "txt", "outbound", "payload"]
+        };
+      } else if (text.includes('flood') || text.includes('packets/sec') || text.includes('dos') || text.includes('syn')) {
+        result = {
+          predicted_category: "Denial of Service",
+          mitre_tactic: "TA0040",
+          confidence: 0.954,
+          severity: "HIGH",
+          extracted_tokens: ["syn_flood", "packets", "tcp/443", "backlog"]
+        };
+      }
+
+      document.getElementById('jsonOutput').textContent = JSON.stringify(result, null, 2);
+    }
+
+    function copyClone() {
+      navigator.clipboard.writeText("git clone https://github.com/Techmo29/Threat-Classifier-Using-AI.git");
+      const btn = document.getElementById('copyBtn');
+      btn.textContent = "Copied!";
+      setTimeout(() => btn.textContent = "Copy", 2000);
+    }
+  </script>
+</body>
+</html>
