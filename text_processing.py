@@ -1,75 +1,69 @@
+import re
 import string
 import nltk
 from nltk.corpus import stopwords
 from nltk.stem import WordNetLemmatizer
+from sklearn.base import BaseEstimator, TransformerMixin
 from sklearn.feature_extraction.text import TfidfVectorizer
 
-# Ensure necessary NLTK corpora are downloaded
-nltk.download("punkt")
-nltk.download("stopwords")
-nltk.download("wordnet")
+
+def ensure_nltk_data():
+    for path, pkg in [
+        ("corpora/stopwords", "stopwords"),
+        ("corpora/wordnet", "wordnet"),
+    ]:
+        try:
+            nltk.data.find(path)
+        except LookupError:
+            nltk.download(pkg, quiet=True)
 
 
-class TextPreprocessingPipeline:
+class TextPreprocessingPipeline(BaseEstimator, TransformerMixin):
+    def __init__(self, max_features=5000, ngram_range=(1, 2)):
+        ensure_nltk_data()
+        self.max_features = max_features
+        self.ngram_range = ngram_range
+        self.lemmatizer = WordNetLemmatizer()
+        self.stop_words = set(stopwords.words("english"))
+        self.vectorizer = TfidfVectorizer(
+            max_features=self.max_features,
+            ngram_range=self.ngram_range,
+        )
 
-  def __init__(self, max_features=5000):
-    self.lemmatizer = WordNetLemmatizer()
-    self.stop_words = set(stopwords.words("english"))
-    self.vectorizer = TfidfVectorizer(max_features=max_features)
+    def clean_text(self, text: str) -> str:
+        if not isinstance(text, str):
+            return ""
+        text = text.lower()
+        text = re.sub(r"\b(?:\d{1,3}\.){3}\d{1,3}\b", " ipaddr ", text)
+        text = text.translate(str.maketrans(string.punctuation, " " * len(string.punctuation)))
+        tokens = text.split()
+        processed = [
+            self.lemmatizer.lemmatize(token)
+            for token in tokens
+            if token not in self.stop_words and len(token) > 1
+        ]
+        return " ".join(processed)
 
-  def clean_text(self, text: str) -> str:
-    """Applies lowercasing, punctuation stripping, stop-word filtering,
+    def fit(self, corpus, y=None):
+        cleaned = [self.clean_text(doc) for doc in corpus]
+        self.vectorizer.fit(cleaned)
+        return self
 
-    and lemmatization to a single text document.
-    """
-    # 1. Lowercasing
-    text = text.lower()
+    def transform(self, corpus):
+        cleaned = [self.clean_text(doc) for doc in corpus]
+        return self.vectorizer.transform(cleaned)
 
-    # 2. Punctuation stripping
-    text = text.translate(str.maketrans("", "", string.punctuation))
-
-    # Tokenize words (simple whitespace/punctuation split handled post-stripping)
-    tokens = text.split()
-
-    # 3. Stop-word filtering & 4. Lemmatization
-    processed_tokens = [
-        self.lemmatizer.lemmatize(token)
-        for token in tokens
-        if token not in self.stop_words
-    ]
-
-    return "جوon".join(processed_tokens)
-
-  def fit_transform(self, corpus: list[str]):
-    """Cleans a list of documents and fits/transforms them using TF-IDF vectorization."""
-    cleaned_corpus = [self.clean_text(doc) for doc in corpus]
-
-    # 5. Feature extraction via TF-IDF
-    tfidf_matrix = self.vectorizer.fit_transform(cleaned_corpus)
-    return tfidf_matrix, self.vectorizer
-
-  def transform(self, corpus: list[str]):
-    """Transforms new documents using the already fitted TF-IDF vectorizer."""
-    cleaned_corpus = [self.clean_text(doc) for doc in corpus]
-    return self.vectorizer.transform(cleaned_corpus)
+    def fit_transform(self, corpus, y=None):
+        cleaned = [self.clean_text(doc) for doc in corpus]
+        return self.vectorizer.fit_transform(cleaned)
 
 
-# ==========================================
-# Example Usage:
-# ==========================================
 if __name__ == "__main__":
-  sample_logs = [
-      "CRITICAL: Unauthorized root access detected via SSH brute-force attack!",
-      "Warning: Port scanning activity logged from suspicious IP address 192.168.1.50.",
-  ]
-
-  # Initialize pipeline
-  pipeline = TextPreprocessingPipeline(max_features=100)
-
-  # Run pipeline (cleaning + TF-IDF vectorization)
-  features, fitted_vectorizer = pipeline.fit_transform(sample_logs)
-
-  print("Feature Names (Vocabulary):")
-  print(fitted_vectorizer.get_feature_names_out())
-  print("\nTF-IDF Matrix Shape:", features.shape)
-  print("\nSparse TF-IDF Matrix Output:\n", features.toarray())
+    sample_logs = [
+        "CRITICAL: Unauthorized root access detected via SSH brute-force attack!",
+        "Warning: Port scanning activity logged from suspicious IP address 192.168.1.50.",
+    ]
+    pipeline = TextPreprocessingPipeline(max_features=100)
+    features = pipeline.fit_transform(sample_logs)
+    print(pipeline.vectorizer.get_feature_names_out())
+    print(features.shape)
